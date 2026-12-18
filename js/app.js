@@ -740,29 +740,17 @@
       state.hintLevel = 1;
       return say('💡 구석, 벽 옆, 덫 옆처럼 <b>갈 곳이 하나뿐인 칸</b>을 먼저 찾아보세요. 그 칸을 채울 수 있는 색은 몇 개일까요? (다음 힌트부터 별이 줄어요)', 'hint');
     }
-    const right = state.puzzle.solution[w.color];
     if (state.hintLevel === 1) {
+      const right = state.puzzle.solution[w.color];
       state.hintLevel = 2;
       state.hintCap = Math.min(state.hintCap, 2);
-      state.ghost = { color: w.color, cells: right.slice(0, Math.min(right.length, Math.max(w.k, 1) + 3)) };
+      // 정답 길 전체가 아니라 첫 몇 칸만 보여 줌
+      state.ghost = { color: w.color, cells: right.slice(0, Math.min(right.length - 1, Math.max(w.k, 1) + 2)) };
       drawPaths();
-      return say(`💡 ${COLORS[w.color].name}색 쥐의 처음 길을 점선으로 보여 줄게요. (최대 ⭐⭐)`, 'hint');
+      return say(`💡 ${COLORS[w.color].name}색 쥐의 첫 몇 걸음을 점선으로 보여 줄게요. (최대 ⭐⭐) 이게 마지막 힌트예요!`, 'hint');
     }
-    // 3단계: 한 색의 정답 길을 그려 줌
-    state.hintLevel = 3;
-    state.hintCap = 1;
-    const cells = new Set(right.map(([r, c]) => r + ',' + c));
-    for (const [color, path] of Object.entries(state.paths)) {
-      if (color === w.color) continue;
-      const cut = path.findIndex(pt => cells.has(pt.r + ',' + pt.c));
-      if (cut > 0) state.paths[color] = path.slice(0, cut);
-    }
-    state.paths[w.color] = right.map(([r, c]) => ({ r, c }));
-    state.ghost = null;
-    state.history = [];
-    say(`💡 ${COLORS[w.color].name}색 쥐의 길을 대신 그려 줬어요. (최대 ⭐)`, 'hint');
-    drawPaths();
-    checkWin();
+    // 힌트는 2단계까지만. 정답은 알려 주지 않음
+    say('💡 힌트는 여기까지예요. 점선 다음 칸은 어디로 갈 수 있을지, 막다른 칸이 생기지 않는지 직접 따져 보세요!', 'hint');
   }
 
   /* ---------- 승리 ---------- */
